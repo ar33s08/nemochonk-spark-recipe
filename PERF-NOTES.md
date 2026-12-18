@@ -317,8 +317,15 @@
   (57.3 / 66.8 / 124.7 / 190.9). Revert to spec2; pos2 acceptance (~15%) doesn't
   pay for the extra draft+verify step even with Humming kernels.
 
-## NEXT QUEUED — MAX_SEQS=16 (concurrency scaling)
-- Test current best spec2 with MAX_SEQS=16; benchmark 8/12/16 users.
+## RESULTS — MAX_SEQS=16 with Humming both spec2 (2026-12-18)
+- `run_humming_both_m16.sh`: KV 3,378,598 tokens (3.22x).
+  - single chat 57.8 median / 60.2 mean; code 67.8 median / 67.9 mean
+  - 8u 189.9; 12u **227.9**; 16u **260.5** tok/s total (max ttft 3.79s at 16u)
+  - 0 errors. Single unchanged vs maxseq8; concurrency scales well past 8.
+  - Adopt MAX_SEQS=16 (more usable concurrency, no single-stream cost).
+
+## NEXT QUEUED — MAX_SEQS=32
+- Test maxseq32 on current best; benchmark 8/16/24/32 users.
 - Then: FlashInfer autotune / max_num_batched_tokens 65536 for prefill.
 
 ## Next tests

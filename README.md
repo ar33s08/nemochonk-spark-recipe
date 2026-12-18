@@ -5,7 +5,7 @@ DGX Spark with 1M context, MTP speculative decoding, and online quantization tun
 
 ## Current best
 
-Runner: `run_humming_both_m32.sh` (live 2026-12-18) — **Humming MXFP8 + Humming NVFP4 GDN, MAX_SEQS=32**
+Runner: `run_humming_both_m64.sh` (live 2026-12-18) — **Humming MXFP8 + Humming NVFP4 GDN, MAX_SEQS=64**
 
 | Stage | TTFT | Chat 1u | Code 1u | 3 users | 8 users |
 |---|---|---|---|---|---|
@@ -21,10 +21,10 @@ Runner: `run_humming_both_m32.sh` (live 2026-12-18) — **Humming MXFP8 + Hummin
 | +Humming MXFP8 | 308 ms | 56.7 | 66.1 | 124.8 | 188.7 |
 | **+Humming NVFP4 GDN (live)** | **308 ms** | **57.3** | **66.8** | **124.7** | **190.9** |
 
-`run_humming_both_m32.sh` keeps the same quantization precision (int4 head,
+`run_humming_both_m64.sh` keeps the same quantization precision (int4 head,
 MXFP8 activations) and uses Humming kernels for the 88 MXFP8 linears and the
-64 NVFP4 GDN projections; routed FP8 stays on Cutlass. MAX_SEQS=32 scales
-concurrency: 16u 259.3, 24u 316.5, 32u 358.5 tok/s total. 32k needle prefill
+64 NVFP4 GDN projections; routed FP8 stays on Cutlass. MAX_SEQS=64 scales
+concurrency: 32u 360.9, 48u 426.6, 64u 481.7 tok/s total. 32k needle prefill
 3586 tok/s (ttft 7.0s).
 
 ## Best config (recipe)
@@ -32,7 +32,7 @@ concurrency: 16u 259.3, 24u 316.5, 32u 358.5 tok/s total. 32k needle prefill
 - Image: `nemochonk-vllm:sm12x` (vLLM fork at commit `16916ca8d` + PR #7 SM12x patch).
 - `--load-format mistral --config-format mistral --tokenizer-mode mistral`
 - `--speculative-config '{"method":"mtp","num_speculative_tokens":2}'`
-- `--max-model-len 1048576 --max-num-seqs 32 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
+- `--max-model-len 1048576 --max-num-seqs 64 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
 - `--hf-overrides '{"head_dtype":"bfloat16","text_config":{"head_dtype":"bfloat16"}}'`
 - `--kernel-config '{"linear_backend_per_quant":{"mxfp8":"humming","nvfp4_w4a16":"humming"}}'` (Humming native kernels for the 88 MXFP8 linears and 64 NVFP4 GDN projections; routed FP8 stays Cutlass).
 - `--quantization-config` targets:

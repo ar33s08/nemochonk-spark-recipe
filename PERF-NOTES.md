@@ -331,8 +331,15 @@
   - 0 errors. Single unchanged; concurrency still scaling strongly at 32.
   - Adopt MAX_SEQS=32 vs 16 (same single/16u, much more capacity).
 
-## NEXT QUEUED — MAX_SEQS=64
-- Test maxseq64 for saturation; then FlashInfer autotune / batched 65536 prefill.
+## RESULTS — MAX_SEQS=64 with Humming both spec2 (2026-12-18, live/best)
+- `run_humming_both_m64.sh`: KV 3,052,316 tokens (2.91x @1M).
+  - single chat 56.3 median / 58.1 mean; code 67.1 median / 65.8 mean
+  - 32u 360.9; 48u **426.6**; 64u **481.7** tok/s total (max ttft 18.89s at 64u)
+  - 0 errors. Single unchanged; concurrency scales strongly through 64.
+  - Adopt MAX_SEQS=64 as live best.
+
+## NEXT QUEUED — autotune / prefill batch
+- Test FlashInfer autotune and max_num_batched_tokens 65536 for prefill/long prompt.
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8

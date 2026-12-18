@@ -1,0 +1,7 @@
+# spark-fceb crontab — qwen4 era (2026-12-07). tensorfold lines deactivated, kept below for rollback.
+@reboot sleep 60 && nohup /home/areesm/bin/nemodeck-serve.sh >> /home/areesm/nemodeck-live.log 2>&1 </dev/null &
+# --- deactivated tensorfold (rollback: docker start pico-tf-cand-a) ---
+# */2 * * * * /home/areesm/ab-fp8head/tf-watchdog.sh
+# @reboot sleep 45 && /home/areesm/ab-fp8head/tf-run.sh
+# --- NemoChonk (Mistral 5 Nano) — fastest GB10 recipe (1M ctx, MTP 3, Humming indexed) ---
+@reboot sleep 20 && nohup /home/areesm/nemochonk-spark/start.sh >> /home/areesm/nemochonk-boot.log 2>&1 < /dev/null &

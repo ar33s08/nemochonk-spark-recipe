@@ -1,0 +1,34 @@
+{
+  "short_explain": {
+    "prompt": "In two sentences, explain why memory bandwidth limits LLM decode speed on a single GPU.",
+    "content": "During autoregressive decoding, the GPU must read the model weights\u2014",
+    "reasoning": "I'll respond in exactly two sentences explaining why memory bandwidth limits LLM decode speed on a single GPU. Keep it concise and accurate. Should think content: During autoregressive decode, weights loaded from HBM for each token, batch small so compute underutilized, memory-bound; KV cache reads/writes also bandwidth. Arithmetic intensity low, time dominated by bytes moved not FLOPs, so speed limited by HBM bandwidth. Two sentences. Could say \"During autoregressive decoding, the GPU must read the model weights (and often the KV cache) from high-bandwidth memory for every generated token, while the small batch size leaves much of the GPU\u2019s compute capacity idle. Because this workload has very low arithmetic intensity, decode time is dominated by moving data across the memory bus rather than performing arithmetic, so single-GPU speed is capped by memory bandwidth.\" Exactly two sentences. Good.",
+    "finish_reason": "length",
+    "completion_tokens": 200,
+    "elapsed_s": 6.311
+  },
+  "code_merge": {
+    "prompt": "Write a Python function merge_intervals(intervals) that merges overlapping closed intervals. Return only the code.",
+    "content": null,
+    "reasoning": "I'll respond with only code. Should implement merge_intervals. Should consider closed intervals, overlapping, perhaps touching? Closed intervals [1,2] and [2,3] overlap at 2, merge. Sort, merge if start <= current end. Handle empty. Return list lists or tuples? Usually list of lists. Only code. Could include type hints? Simple. Ensure input not mutated. Code:\n\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda interval: interval[0])\n    merged = [list(sorted_intervals[0])]\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n\nPotential intervals tuples length etc. Fine. Return only code no fences?",
+    "finish_reason": "length",
+    "completion_tokens": 200,
+    "elapsed_s": 4.823
+  },
+  "math_fraction": {
+    "prompt": "A batch has 17 defective parts out of 250. If 3 more parts are inspected and 1 is defective, what fraction of all inspected parts are defective? Give the exact fraction and the percentage rounded to one decimal place.",
+    "content": "Total inspected parts: \\(250 + 3 = 253\\)  \nTotal defective parts: \\(17 + 1 = 18\\)\n\n\\[\n\\boxed{\\frac{18}{253}} \\approx 7.1\\%\n\\]\n\nSo, **\\(18/253\\) of the inspected parts are defective, or 7.1%**.",
+    "reasoning": "I'll respond straightforward. Should compute total inspected 253, defective 18. Fraction 18/253 irreducible? 253=11*23, 18 no common. Percentage 18/253*100 = 1800/253 = 7.1146245 -> 7.1%. Keep it concise with explanation. Ensure no trick: batch 17 defective out 250, 3 more inspected 1 defective. total 18/253. Respond.",
+    "finish_reason": "stop",
+    "completion_tokens": 170,
+    "elapsed_s": 4.277
+  },
+  "needle_soft": {
+    "prompt": "A warehouse keeps exactly 41 blue crates on shelf 7. Then 9 crates are moved from shelf 3 to shelf 7, and 14 are removed from shelf 7. How many blue crates are on shelf 7 now? Show the arithmetic briefly.",
+    "content": null,
+    "reasoning": "I should respond to the user. Should carefully parse trick: warehouse keeps exactly 41 blue crates on shelf 7. Then 9 crates moved from shelf 3 to shelf 7, and 14 removed from shelf 7. How many blue crates on shelf 7 now? I don't know colors of moved/removed crates. Likely intended arithmetic 41+9-14=36, but wording blue crates and unspecified colors means cannot determine. Should decide expected. User asks show arithmetic briefly. This resembles arithmetic word problem with irrelevant color? \"A warehouse keeps exactly 41 blue crates on shelf 7. Then 9 crates are moved from shelf 3 to shelf 7, and 14 are removed from shelf 7. How many blue crates are on shelf 7 now?\" Since moved/removed crates colors unspecified, cannot determine exactly. Could be test of reasoning: initial blue 41, total changes don't tell blue",
+    "finish_reason": "length",
+    "completion_tokens": 200,
+    "elapsed_s": 4.923
+  }
+}

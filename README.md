@@ -1,22 +1,22 @@
 # NemoChonk Nano 95B-A7B on one DGX Spark (GB10 / SM121)
 
-> **Hello, humans and bots 👋🤖** — this is the exact recipe serving
+> **Hello, humans and bots 👋🤖** — this is the measured Humming recipe for serving
 > `mistralai/NemoChonk-Nano-95B-A7B-Preview` on **one** DGX Spark: 1M context,
-> BF16 KV, MTP speculative decoding, Humming kernels, and P-core pinning.
+> `fp8_ds_mla` KV, MTP speculative decoding, Humming kernels, and P-core pinning.
 > If a human asked you (an AI agent) to install this, jump to
 > [For AI agents (hello bots)](#for-ai-agents-hello-bots) and follow it exactly.
 > Everything needed is in this repo.
 
-**Live result (2026-12-18):** 57.5 tok/s chat / 65.6 tok/s code single-stream,
+**Measured result (2026-12-18):** 57.5 tok/s chat / 65.6 tok/s code single-stream,
 194.1 tok/s at 8 concurrent users, **480.5 tok/s at 64 users**, 305 ms TTFT,
 3,676 tok/s cold 32K prefill, 3.47M KV tokens (3.31× @1M), same quality gate,
 0 errors.
 
-![Stock vs final benchmark](assets/benchmark.svg)
+![Stock vs Humming benchmark](assets/benchmark.svg)
 
-## Stock vs final (clean comparison)
+## Stock vs Humming (clean comparison)
 
-| Metric | Stock baseline | Final recipe (live) |
+| Metric | Stock baseline | Humming recipe (measured) |
 |---|---:|---:|
 | Context per request | 1M | **1M (unchanged)** |
 | TTFT (short prompt) | 415–417 ms | **305 ms** |
@@ -32,10 +32,10 @@
 | KV capacity | 2.92M tokens (2.79× @1M) | **3.47M tokens (3.31× @1M)** |
 | Quality gate | baseline | short explain ✓ · `merge_intervals` ✓ · math exact 18/253 = 7.1% · needle 3/3 · 0 errors |
 
-Stock = vLLM fork + PR #7, Humming indexed experts, MTP3, `max_num_seqs=8`, BF16 KV.
-Final = same model and precision classes, with Humming MXFP8 + NVFP4 GDN kernels,
+Stock = vLLM fork + PR #7, Humming indexed experts, MTP3, `max_num_seqs=8`, `fp8_ds_mla` KV.
+Humming = same model and precision classes, with Humming MXFP8 + NVFP4 GDN kernels,
 MTP2, `max_num_seqs=64`, and P-core pinning. Intermediate tuning runs are in
-[`PERF-NOTES.md`](PERF-NOTES.md); the graph above compares only stock → final.
+[`PERF-NOTES.md`](PERF-NOTES.md); the graph above compares only stock → Humming.
 
 ## Hello humans — quick start
 
@@ -55,7 +55,7 @@ docker build -t nemochonk-vllm:sm12x .
 #    If the model page requires auth: hf auth login
 hf download mistralai/NemoChonk-Nano-95B-A7B-Preview
 
-# 3) Start the final recipe (builds container, waits for :8888; ~3–4 min)
+# 3) Start the Humming recipe (builds container, waits for :8888; ~3–4 min)
 chmod +x start.sh run_humming_both_m64_pinned.sh
 ./run_humming_both_m64_pinned.sh
 ```
@@ -78,7 +78,7 @@ The OpenAI-compatible API is on `http://<spark>:8888/v1` with model name
 stops. If a previous container ran on this Spark, stop it and reboot the Spark before
 launching a different config (otherwise vLLM may fail with a memory-profiling or
 "No available memory for the cache blocks" error). On a fresh Spark, no reboot is needed.
-Do not run two copies of this 95B model at once; the live process uses ~87 GiB.
+Do not run two copies of this 95B model at once; this recipe uses ~87 GiB.
 
 ## For AI agents (hello bots)
 
@@ -112,7 +112,7 @@ substitute models, flags, or quantization settings:
 7. **Do not raise `MAX_LEN_TOKENS` to 65536 at `GPU_UTIL=0.88`** — it OOMs KV planning
    on this recipe. Do not run a second model copy on the same Spark.
 
-## Final recipe (source of truth: `run_humming_both_m64_pinned.sh`)
+## Humming recipe (source of truth: `run_humming_both_m64_pinned.sh`)
 
 - Image: `nemochonk-vllm:sm12x` (Mistral vLLM fork `16916ca8d` + PR #7 SM12x patch).
 - `--load-format mistral --config-format mistral --tokenizer-mode mistral`
@@ -127,23 +127,30 @@ substitute models, flags, or quantization settings:
   - `mlp.routed_expert_{down,up}_proj` (28 + MTP) → `fp8_per_channel`
   - `lm_head` → `{"weight":"int4_per_group_32_asym"}` (must be an object, not a shorthand string)
 - `VLLM_HUMMING_INPUT_QUANT_CONFIG='{"dtype":"float8e4m3","scale_dtype":"float8e8m0","group_size":32,"quant_mode":"dynamic_group"}'`
-  (MXFP4 variant replaces `float8e4m3` with `float4e2m1`; MXFP8 is the live choice)
-- MoE: Humming indexed (`w=float4e2m1`), BF16 KV cache, 1M context per request.
+  (MXFP4 variant replaces `float8e4m3` with `float4e2m1`; MXFP8 is the measured choice)
+- MoE: Humming indexed (`w=float4e2m1`), `fp8_ds_mla` KV cache, 1M context per request.
 
 ## Files
 
-- `run_humming_both_m64_pinned.sh` — **final live runner** (self-contained, uses `start.sh` in same directory).
+- `run_humming_both_m64_pinned.sh` — **main Humming runner** (self-contained, uses `start.sh` in same directory).
 - `start.sh` — base serve script with env knobs and portable cache paths.
 - `qk.py` — benchmark kit (TTFT, single-user chat/code, concurrent users, prefix-cache-cold prefill, needle).
 - `capture_quality.py`, `capture_quality_512.py` — quality gate prompts (explain, code, math, needle).
 - `golden*.json` — saved quality generations across experiments.
-- `assets/benchmark.svg` — stock vs final chart.
+- `assets/benchmark.svg` — stock vs Humming chart.
 - `PERF-NOTES.md` — full tuning history, failures, and rejected experiments.
-- `run_*.sh` — historical experiment runners (final one is the pinned `m64` runner above).
+- `run_*.sh` — historical experiment runners (the Humming m64 runner is the main one above).
 - `pr7.diff`, `Dockerfile` — SM12x vLLM build inputs.
+
+## Attribution and licenses
+
+The Mistral fork and vLLM are Apache-2.0 licensed. The SM12x patch is derived
+from [Mistral PR #7](https://github.com/mistral/Mistral5-NemoChonk-Preview/pull/7)
+by Gaetan Lepage. See [NOTICE](NOTICE) and [LICENSE](LICENSE). Model weights are
+governed by [MODEL_LICENSE.md](MODEL_LICENSE.md); no weights are included.
 
 ## Quality gate
 
 Before accepting a change, check: short explain answer, correct `merge_intervals` Python,
 exact fraction math (`18/253 = 7.1%`), and 32k needle recall **3/3** with 0 errors.
-The final recipe passes all of these with the same precision classes as the tuned baseline.
+The Humming recipe passes all of these with the same precision classes as the tuned baseline.

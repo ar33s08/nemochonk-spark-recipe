@@ -1,3 +1,4 @@
-# Optional autostart for the final NemoChonk recipe.
-# Edit the path to match your clone, then install with: crontab crontab.txt
-# @reboot sleep 20 && nohup /path/to/nemochonk-spark-recipe/run_humming_both_m64_pinned.sh >> /path/to/nemochonk-boot.log 2>&1 < /dev/null &
+# Optional autostart for the Humming recipe.
+# Assumes the repo is cloned as ~/nemochonk-spark-recipe; adjust if needed.
+@reboot sleep 20 && nohup "$HOME/nemochonk-spark-recipe/run_humming_both_m64_pinned.sh" >> "$HOME/nemochonk-boot.log" 2>&1 < /dev/null &
+# Install with: crontab crontab.txt

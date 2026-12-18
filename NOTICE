@@ -1,0 +1,18 @@
+# Attribution and third-party notices
+
+Recipe-specific launch scripts, quantization configuration, tuning notes, and
+benchmarks: Arees Manesia (2026). Third-party code and patches are listed below.
+
+This recipe builds on the following third-party work:
+
+- **Mistral5-NemoChonk-Preview** — Mistral, Apache License 2.0
+  https://github.com/mistral/Mistral5-NemoChonk-Preview
+- **SM12x Hopper-path patch** — derived from Mistral PR #7 by Gaetan Lepage
+  https://github.com/mistral/Mistral5-NemoChonk-Preview/pull/7
+- **vLLM** — vLLM contributors, Apache License 2.0
+  https://github.com/vllm-project/vllm
+
+The model weights are not included in this repository. They are governed by the
+Mistral 5 Ecosystem Open-Weight License; see `MODEL_LICENSE.md`.
+
+The Apache License 2.0 text is included in `LICENSE`.

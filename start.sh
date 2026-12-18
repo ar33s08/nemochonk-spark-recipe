@@ -12,6 +12,7 @@ HUM_CACHE="${HUM_CACHE:-/home/areesm/.cache/humming}"
 FI_CACHE="${FI_CACHE:-/home/areesm/.cache/flashinfer}"
 TRITON_CACHE="${TRITON_CACHE:-/home/areesm/.triton}"
 CONTEXT="${CONTEXT:-1048576}"
+CPUSET="${CPUSET:-}"
 MAX_SEQS="${MAX_SEQS:-8}"
 GPU_UTIL="${GPU_UTIL:-0.88}"
 MAX_LEN_TOKENS="${MAX_LEN_TOKENS:-32768}"
@@ -79,8 +80,14 @@ if [[ -n "$KERNEL_CONFIG_JSON" ]]; then
   EXTRA_ARGS+=(--kernel-config "$KERNEL_CONFIG_JSON")
 fi
 
+DOCKER_EXTRA=()
+if [[ -n "$CPUSET" ]]; then
+  DOCKER_EXTRA+=(--cpuset-cpus "$CPUSET")
+fi
+
 docker run -d --name "$NAME" \
   --gpus all --ipc=host \
+  "${DOCKER_EXTRA[@]}" \
   --ulimit memlock=-1 --ulimit stack=67108864 \
   -p "${PORT}:8000" \
   -v "${HF_CACHE}:/root/.cache/huggingface" \

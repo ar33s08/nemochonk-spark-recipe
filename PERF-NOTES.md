@@ -338,6 +338,15 @@
   - 0 errors. Single unchanged; concurrency scales strongly through 64.
   - Adopt MAX_SEQS=64 as live best.
 
+## RESULTS — P-core pinning (2026-12-18, live/best)
+- From Qwen4-35B Spark SGLang recipe: pin container to GB10 high-performance cores
+  `--cpuset-cpus=5-9,15-19` (10 Cortex-X925; capacity 997-1024 vs 718-731 on E-cores).
+- `run_humming_both_m64_pinned.sh` (CPUSET=5-9,15-19): KV 3,203,616 tokens (3.06x @1M).
+  - TTFT 309ms; chat 57.3 median / 58.5 mean; code 68.7 median / 66.8 mean
+  - 8u 198.6; 16u 266.2; 32u 356.0 tok/s total; 0 errors.
+  - Modest win single (+1.8% chat/+2.4% code), 8u +4.5%, 16u +2.7%; zero quality risk.
+  - Adopt CPU pinning as live best.
+
 ## NEXT QUEUED — autotune / prefill batch
 - Test FlashInfer autotune and max_num_batched_tokens 65536 for prefill/long prompt.
 

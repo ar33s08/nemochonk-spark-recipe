@@ -5,7 +5,7 @@ DGX Spark with 1M context, MTP speculative decoding, and online quantization tun
 
 ## Current best
 
-Runner: `run_humming_both_m64.sh` (live 2026-12-18) — **Humming MXFP8 + Humming NVFP4 GDN, MAX_SEQS=64**
+Runner: `run_humming_both_m64_pinned.sh` (live 2026-12-18) — **Humming MXFP8 + Humming NVFP4 GDN, MAX_SEQS=64, P-core pinned**
 
 | Stage | TTFT | Chat 1u | Code 1u | 3 users | 8 users |
 |---|---|---|---|---|---|
@@ -33,6 +33,7 @@ concurrency: 32u 360.9, 48u 426.6, 64u 481.7 tok/s total. 32k needle prefill
 - `--load-format mistral --config-format mistral --tokenizer-mode mistral`
 - `--speculative-config '{"method":"mtp","num_speculative_tokens":2}'`
 - `--max-model-len 1048576 --max-num-seqs 64 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
+- Docker `--cpuset-cpus 5-9,15-19` (GB10 P-cores; capacity 997-1024 vs 718-731 on E-cores).
 - `--hf-overrides '{"head_dtype":"bfloat16","text_config":{"head_dtype":"bfloat16"}}'`
 - `--kernel-config '{"linear_backend_per_quant":{"mxfp8":"humming","nvfp4_w4a16":"humming"}}'` (Humming native kernels for the 88 MXFP8 linears and 64 NVFP4 GDN projections; routed FP8 stays Cutlass).
 - `--quantization-config` targets:

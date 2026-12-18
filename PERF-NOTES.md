@@ -242,6 +242,17 @@
   (leave 88 MXFP8 linears on FlashInferCutlassMxfp8LinearKernel). Test if single-user gain
   is from GDN b12x and whether prefill returns to ~3k tok/s.
 
+## RESULTS — b12x GDN-only isolation (2026-12-18)
+- `run_b12x_gdn_only.sh` (nvfp4_w4a16=b12x only; 88 MXFP8 stay FlashInferCutlass):
+  TTFT 330ms; chat 39.2 (mean 40.4); code 44.9 (mean 45.5); 3u 94.1; 8u 158.0;
+  needle prefill 2449 tok/s, ttft 10.2s; 3/3 recall.
+- Conclusion: GDN b12x is SLOWER than Marlin (chat 39.2 vs 40.2; 8u 158 vs 169.8);
+  the huge full-b12x jump (52.8/64.2) comes from B12xMxfp8LinearKernel on the 88
+  checkpoint MXFP8 linears. Next: test mxfp8-only b12x (GDN back to Marlin).
+
+## NEXT QUEUED — b12x MXFP8-only
+- Runner `run_b12x_mxfp8_only.sh`: `linear_backend_per_quant={"mxfp8":"b12x"}` only.
+
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8
   `fp8_per_channel` (better logits? compare quality + speed).

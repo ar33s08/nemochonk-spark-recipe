@@ -203,12 +203,18 @@
 - Note: MXFP8 activation best measured 3u=103.7 with chat 40.2/code 45.9/8u169.8.
   Pick per priority; MXFP8 is also lower quant risk.
 
-## NEXT QUEUED — FlashInfer CuTe-DSL MoE backend
-- Runner prepared on Spark: `run_best_cutedsl.sh` = NVFP4 GDN + int4 head + FP8 routed
-  + MXFP8 activation + `MOE_BACKEND=flashinfer_cutedsl` + spec2. Auto backend forces
-  HummingIndexedExperts on SM12x; forcing `flashinfer_cutedsl` may select native
-  FlashInferCuteDSL MXFP4 experts (ML5 class accepts auto/flashinfer_cutedsl with
-  kMxfp8Dynamic). Reboot approval prompt timed out; not run yet.
+## NEXT QUEUED — B12X native SM12x linear kernels
+- FlashInfer CuTe-DSL MoE (`flashinfer_cutedsl`) is NOT viable on SM121:
+  `FlashInferCuteDSLMxfp4Experts._supports_current_device` only allows SM100/SM103.
+- Runner prepared: `run_best_b12x.sh` = NVFP4 GDN + int4 head + FP8 routed + MXFP8
+  activation + spec2 + `--linear-backend b12x`. start.sh now supports `LINEAR_BACKEND`.
+  B12x map includes B12xMxfp8LinearKernel (for the 88 checkpoint MXFP8 linears),
+  B12xNvFp4W4A16LinearKernel (NVFP4 GDN; native SM12x blockscaled vs Marlin W4A16
+  warning), B12xFp8Block/TensorFp8 (online FP8). Completions fall back to auto if a
+  layer type is unsupported. Needs reboot to test.
+- Also still worth later: MXFP8-activation config is the safer quality pick; consider
+  reverting live MXFP4 act → `run_nvfp4gdn_spec2.sh` if quality risk matters more than
+  +4% code / +3% 8u.
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8

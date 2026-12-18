@@ -5,7 +5,7 @@ DGX Spark with 1M context, MTP speculative decoding, and online quantization tun
 
 ## Current best
 
-Runner: `run_best_mxfp4act.sh` (live 2026-12-18) — **MXFP4-activation variant**
+Runner: `run_best_b12x.sh` (live 2026-12-18) — **B12X native SM12x linear kernels, MXFP8 activations**
 
 | Stage | TTFT | Chat 1u | Code 1u | 3 users | 8 users |
 |---|---|---|---|---|---|
@@ -14,11 +14,15 @@ Runner: `run_best_mxfp4act.sh` (live 2026-12-18) — **MXFP4-activation variant*
 | +MXFP8 MoE activations | 349 ms | 30.7 | ~36–37 | 87.5 | 153.9 |
 | +MTP spec2 + FP8 routed | 340 ms | 30.1 | 38.2 | 86.7 | 158.1 |
 | +int4 lm_head (W4A16 Marlin) | 328 ms | 37.4 | 44.2 | 89.8 | 164.6 |
-| +NVFP4 GDN (best quality pick) | 319 ms | 40.2 | 45.9 | **103.7** | 169.8 |
-| **+MXFP4 MoE activations (live)** | **318 ms** | **~40.3** | **~48.0** | ~96 | **~174.5** |
+| +NVFP4 GDN (MXFP8 act) | 319 ms | 40.2 | 45.9 | 103.7 | 169.8 |
+| +MXFP4 MoE activations | 318 ms | ~40.3 | ~48.0 | ~96 | ~174.5 |
+| **+B12X native linear kernels (live)** | **316 ms** | **52.8** | **64.2** | **119.6** | **175.6** |
 
-`run_nvfp4gdn_spec2.sh` is the best measured config using **MXFP8 activations**
-(chat 40.2 / code 45.9 / 3u 103.7 / 8u 169.8) and is the safer quality choice.
+`run_best_b12x.sh` keeps the same quantization precision (NVFP4 GDN, int4 head,
+MXFP8 activations) and only swaps `mxfp8`/`nvfp4_w4a16` linears to native
+B12xMxfp8LinearKernel / B12xNvFp4W4A16LinearKernel; 32k needle prefill 2171 tok/s
+(needs investigation vs 3026 prior). `run_nvfp4gdn_spec2.sh` is the prior
+MXFP8-activation pick without B12X.
 
 ## Best config (recipe)
 
@@ -27,6 +31,7 @@ Runner: `run_best_mxfp4act.sh` (live 2026-12-18) — **MXFP4-activation variant*
 - `--speculative-config '{"method":"mtp","num_speculative_tokens":2}'`
 - `--max-model-len 1048576 --max-num-seqs 8 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
 - `--hf-overrides '{"head_dtype":"bfloat16","text_config":{"head_dtype":"bfloat16"}}'`
+- `--kernel-config '{"linear_backend_per_quant":{"nvfp4_w4a16":"b12x","mxfp8":"b12x"}}'` (B12X native SM12x linear kernels; keep fp8_w8a8 on Cutlass).
 - `--quantization-config` targets:
   - 32 attention layers' `self_attn.{wqkv_gate,o_proj}` → `nvfp4_weight_only`
   - `mlp.routed_expert_{down,up}_proj` (28 + MTP) → `fp8_per_channel`

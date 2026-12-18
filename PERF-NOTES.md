@@ -250,8 +250,29 @@
   the huge full-b12x jump (52.8/64.2) comes from B12xMxfp8LinearKernel on the 88
   checkpoint MXFP8 linears. Next: test mxfp8-only b12x (GDN back to Marlin).
 
+## RESULTS — b12x MXFP8-only (2026-12-18, live/best)
+- `run_b12x_mxfp8_only.sh`: `linear_backend_per_quant={"mxfp8":"b12x"}` only;
+  88 B12xMxfp8LinearKernel + 64 MarlinNvFp4LinearKernel + 56 CutlassFp8LinearKernel;
+  loading 56.41 GiB; KV 3,373,336 tokens (3.22x @1M); startup ~3:20 (6 MXFP8 warmup
+  signatures, ~60s extra).
+- Benchmarks:
+  - TTFT 309ms short (best)
+  - chat c1 median **54.3** tok/s mean 54.7 (stock 20.9) — +160% vs stock
+  - code c1 median **62.5** tok/s mean 62.0 (stock 25.3) — +147% vs stock
+  - distinct 3 users **122.8** tok/s (stock 68.5)
+  - distinct 8 users **191.1** tok/s (stock 115-123) — **best 8u**
+  - needle 32k recall 3/3; prefill 2617 tok/s, ttft 9.5s (better than full b12x 2171,
+    still below FlashInferCutlass 3026)
+  - 0 errors.
+- Quality 512: short_explain correct 2 sentences; merge_intervals correct; math exact
+  18/253 = 7.1%; needle_soft ambiguous loop unchanged. Same MXFP8 activation/NVFP4 GDN/
+  int4 head precision; only MXFP8 linear kernel backend changed.
+- MTP acceptance live: 7778 accepted / 15968 draft tokens = 48.7% per draft token,
+  0.974 accepted/draft request.
+
 ## NEXT QUEUED — b12x MXFP8-only
-- Runner `run_b12x_mxfp8_only.sh`: `linear_backend_per_quant={"mxfp8":"b12x"}` only.
+- Tested and won: keep mxfp8-only as best (better chat, 3u, 8u, prefill vs full b12x;
+  code slightly lower/noise).
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8

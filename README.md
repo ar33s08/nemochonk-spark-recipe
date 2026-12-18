@@ -5,7 +5,7 @@ DGX Spark with 1M context, MTP speculative decoding, and online quantization tun
 
 ## Current best
 
-Runner: `run_best_b12x.sh` (live 2026-12-18) — **B12X native SM12x linear kernels, MXFP8 activations**
+Runner: `run_b12x_mxfp8_only.sh` (live 2026-12-18) — **B12X MXFP8 linear kernels, MXFP8 activations**
 
 | Stage | TTFT | Chat 1u | Code 1u | 3 users | 8 users |
 |---|---|---|---|---|---|
@@ -16,13 +16,13 @@ Runner: `run_best_b12x.sh` (live 2026-12-18) — **B12X native SM12x linear kern
 | +int4 lm_head (W4A16 Marlin) | 328 ms | 37.4 | 44.2 | 89.8 | 164.6 |
 | +NVFP4 GDN (MXFP8 act) | 319 ms | 40.2 | 45.9 | 103.7 | 169.8 |
 | +MXFP4 MoE activations | 318 ms | ~40.3 | ~48.0 | ~96 | ~174.5 |
-| **+B12X native linear kernels (live)** | **316 ms** | **52.8** | **64.2** | **119.6** | **175.6** |
+| +B12X MXFP8 + B12X GDN | 316 ms | 52.8 | 64.2 | 119.6 | 175.6 |
+| **+B12X MXFP8 only (live)** | **309 ms** | **54.3** | **62.5** | **122.8** | **191.1** |
 
-`run_best_b12x.sh` keeps the same quantization precision (NVFP4 GDN, int4 head,
-MXFP8 activations) and only swaps `mxfp8`/`nvfp4_w4a16` linears to native
-B12xMxfp8LinearKernel / B12xNvFp4W4A16LinearKernel; 32k needle prefill 2171 tok/s
-(needs investigation vs 3026 prior). `run_nvfp4gdn_spec2.sh` is the prior
-MXFP8-activation pick without B12X.
+`run_b12x_mxfp8_only.sh` keeps the same quantization precision (NVFP4 GDN,
+int4 head, MXFP8 activations) and swaps only the 88 checkpoint MXFP8 linears to
+`B12xMxfp8LinearKernel`; GDN stays on MarlinNvFp4 (faster than B12X GDN).
+32k needle prefill 2617 tok/s (vs 3026 pre-B12X; still investigating).
 
 ## Best config (recipe)
 
@@ -31,7 +31,7 @@ MXFP8-activation pick without B12X.
 - `--speculative-config '{"method":"mtp","num_speculative_tokens":2}'`
 - `--max-model-len 1048576 --max-num-seqs 8 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
 - `--hf-overrides '{"head_dtype":"bfloat16","text_config":{"head_dtype":"bfloat16"}}'`
-- `--kernel-config '{"linear_backend_per_quant":{"nvfp4_w4a16":"b12x","mxfp8":"b12x"}}'` (B12X native SM12x linear kernels; keep fp8_w8a8 on Cutlass).
+- `--kernel-config '{"linear_backend_per_quant":{"mxfp8":"b12x"}}'` (B12X native SM12x kernel for the 88 MXFP8 linears; GDN stays Marlin, FP8 routed stays Cutlass).
 - `--quantization-config` targets:
   - 32 attention layers' `self_attn.{wqkv_gate,o_proj}` → `nvfp4_weight_only`
   - `mlp.routed_expert_{down,up}_proj` (28 + MTP) → `fp8_per_channel`

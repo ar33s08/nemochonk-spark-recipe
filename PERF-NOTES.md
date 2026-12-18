@@ -347,8 +347,15 @@
   - Modest win single (+1.8% chat/+2.4% code), 8u +4.5%, 16u +2.7%; zero quality risk.
   - Adopt CPU pinning as live best.
 
-## NEXT QUEUED — autotune / prefill batch
-- Test FlashInfer autotune and max_num_batched_tokens 65536 for prefill/long prompt.
+## RESULT — MAX_LEN_TOKENS=65536 failed at gpu_memory_utilization=0.88
+- `run_humming_both_m64_pinned_b65k.sh` died in KV planning: "No available memory
+  for the cache blocks" with 65536 batched tokens at 0.88; needs higher gpu util
+  or lower maxseq — not worth the risk. Reverted to 32768 (live best).
+- Live pinned best restarted cleanly; KV capacity reported 3,466,747 tokens
+  (3.31x @1M) after clean restart — 3 full 1M sessions + headroom.
+
+## NEXT QUEUED — autotune
+- Test FlashInfer autotune (enable_flashinfer_autotune) as optional last kernel tweak.
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8

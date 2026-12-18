@@ -311,9 +311,15 @@
 - Both Humming kernels beat Marlin/B12X: single +1% vs Humming MXFP8-only,
   prefill +8%, 8u +1%, 3u noise. New best overall.
 
-## NEXT QUEUED — spec depth 3 with Humming both
-- Test SPEC_TOKENS=3 (lossless) on top of current best; MTP pos2 acceptance was 15%
-  before but draft step is now cheaper with Humming kernels.
+## RESULTS — SPEC_TOKENS=3 with Humming both (2026-12-18)
+- `run_humming_both_spec3.sh`: TTFT 315ms; chat median 50.5 (mean 52.9); code
+  median 60.7; 3u 117.3; 8u 170.4; KV 3,343,107. Clearly worse than spec2
+  (57.3 / 66.8 / 124.7 / 190.9). Revert to spec2; pos2 acceptance (~15%) doesn't
+  pay for the extra draft+verify step even with Humming kernels.
+
+## NEXT QUEUED — MAX_SEQS=16 (concurrency scaling)
+- Test current best spec2 with MAX_SEQS=16; benchmark 8/12/16 users.
+- Then: FlashInfer autotune / max_num_batched_tokens 65536 for prefill.
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8

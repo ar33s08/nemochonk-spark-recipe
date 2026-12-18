@@ -23,6 +23,7 @@ QUANT_CFG="${QUANT_CFG:-}"
 DRAFT_HEAD_QUANT="${DRAFT_HEAD_QUANT:-}"
 HEAD_DTYPE="${HEAD_DTYPE:-}"
 LINEAR_BACKEND="${LINEAR_BACKEND:-}"
+LINEAR_BACKEND_PER_QUANT="${LINEAR_BACKEND_PER_QUANT:-}"
 LOG="${LOG:-/home/areesm/nemochonk-serve.log}"
 SERVED_NAME="${SERVED_NAME:-NemoChonk-Nano-95B-A7B-Preview}"
 # Mistral's recommended sampling defaults (avoids endless generations on clients that omit them).
@@ -72,6 +73,9 @@ if [[ -n "$HEAD_DTYPE" ]]; then
 fi
 if [[ -n "$LINEAR_BACKEND" ]]; then
   EXTRA_ARGS+=(--linear-backend "$LINEAR_BACKEND")
+fi
+if [[ -n "$LINEAR_BACKEND_PER_QUANT" ]]; then
+  EXTRA_ARGS+=(--linear-backend-per-quant "$LINEAR_BACKEND_PER_QUANT")
 fi
 
 docker run -d --name "$NAME" \

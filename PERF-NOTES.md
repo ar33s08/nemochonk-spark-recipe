@@ -216,6 +216,32 @@
   reverting live MXFP4 act → `run_nvfp4gdn_spec2.sh` if quality risk matters more than
   +4% code / +3% 8u.
 
+## RESULTS — B12X native SM12x linear kernels (2026-12-18, live)
+- `run_best_b12x.sh`: `--kernel-config '{"linear_backend_per_quant":{"nvfp4_w4a16":"b12x","mxfp8":"b12x"}}'`.
+  Logs: Applied linear backend override for 'mxfp8': 'b12x' and 'nvfp4_w4a16': 'b12x';
+  linear kernels: 88 B12xMxfp8LinearKernel (checkpoint MXFP8), 64 B12xNvFp4W4A16LinearKernel
+  (GDN), 56 CutlassFp8LinearKernel (routed), 1 MPLinearLayerConfig lm_head; model loading
+  56.42 GiB; KV 3,440,434 tokens (3.28x @1M). Startup ~3:20 (b12x warmup 64 NVFP4 + 6 MXFP8
+  signatures, ~64s extra).
+- Benchmarks:
+  - TTFT 316ms short (was 318)
+  - chat c1 median **52.8** tok/s mean 53.6 (was ~40.8/40.3; stock 20.9) — +152% vs stock
+  - code c1 median **64.2** tok/s mean 62.9 (was ~48.0; stock 25.3) — +154% vs stock
+  - distinct 3 users **119.6** tok/s (was 96-104; stock 68.5)
+  - distinct 8 users **175.6** tok/s (was 174.5 MXFP4 / 169.8 MXFP8; stock 115-123)
+  - needle 32k recall 3/3 but **prefill 2171 tok/s, ttft 11.5s** (was 3026 tok/s, 8.2s)
+    → prefill regression to investigate; isolate GDN-only b12x next.
+  - 0 errors.
+- Quality 512: short_explain correct two sentences; merge_intervals correct; math exact
+  18/253 = 7.1%; needle_soft same ambiguous-wording loop. Same quantization precision
+  (only kernel backend changed; no new quant).
+- Note: config uses MXFP8 activations (safer quality) + NVFP4 GDN + int4 head.
+
+## NEXT QUEUED — isolate b12x GDN vs MXFP8
+- Runner `run_b12x_gdn_only.sh`: `linear_backend_per_quant={"nvfp4_w4a16":"b12x"}` only
+  (leave 88 MXFP8 linears on FlashInferCutlassMxfp8LinearKernel). Test if single-user gain
+  is from GDN b12x and whether prefill returns to ~3k tok/s.
+
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8
   `fp8_per_channel` (better logits? compare quality + speed).

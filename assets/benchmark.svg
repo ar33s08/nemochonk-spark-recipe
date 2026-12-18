@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<rect x="20" y="20" width="1160" height="650" rx="18" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="48" y="62" font-size="26" font-weight="700" fill="#0f172a">NemoChonk Nano 95B-A7B on 1× DGX Spark (GB10)</text>
+<text x="48" y="90" font-size="15" fill="#475569">Stock vs final recipe · BF16 KV · 1M context per request · tokens/s (higher is better)</text>
+<rect x="44" y="112" width="536" height="322" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="66" y="144" font-size="17" font-weight="700" fill="#0f172a">Stock vs final recipe</text>
+<text x="66" y="165" font-size="12.5" fill="#64748b">1 user and concurrent total throughput</text>
+<line x1="208.0" y1="174" x2="208.0" y2="404" stroke="#e2e8f0" stroke-width="1"/>
+<text x="208.0" y="422" font-size="11" fill="#64748b" text-anchor="middle">0</text>
+<line x1="276.0" y1="174" x2="276.0" y2="404" stroke="#e2e8f0" stroke-width="1"/>
+<text x="276.0" y="422" font-size="11" fill="#64748b" text-anchor="middle">50</text>
+<line x1="344.0" y1="174" x2="344.0" y2="404" stroke="#e2e8f0" stroke-width="1"/>
+<text x="344.0" y="422" font-size="11" fill="#64748b" text-anchor="middle">100</text>
+<line x1="412.0" y1="174" x2="412.0" y2="404" stroke="#e2e8f0" stroke-width="1"/>
+<text x="412.0" y="422" font-size="11" fill="#64748b" text-anchor="middle">150</text>
+<line x1="480.0" y1="174" x2="480.0" y2="404" stroke="#e2e8f0" stroke-width="1"/>
+<text x="480.0" y="422" font-size="11" fill="#64748b" text-anchor="middle">200</text>
+<text x="208" y="440" font-size="11" fill="#64748b">tok/s</text>
+<rect x="392" y="128" width="10" height="10" rx="2" fill="#94a3b8"/><text x="408" y="138" font-size="12" fill="#334155">Stock</text>
+<rect x="466" y="128" width="10" height="10" rx="2" fill="#2563eb"/><text x="482" y="138" font-size="12" fill="#334155">Final</text>
+<text x="58" y="198" font-size="13" font-weight="600" fill="#334155">Chat · 1 user</text>
+<rect x="208" y="188" width="28.4" height="15" rx="4" fill="#94a3b8"/>
+<text x="243.4" y="199" font-size="12" fill="#475569">20.9</text>
+<rect x="208" y="207" width="78.2" height="15" rx="4" fill="#2563eb"/>
+<text x="293.2" y="218" font-size="12" font-weight="700" fill="#1d4ed8">57.5</text>
+<text x="560" y="238" font-size="11" fill="#0f766e" text-anchor="end">2.8×</text>
+<text x="58" y="256" font-size="13" font-weight="600" fill="#334155">Code · 1 user</text>
+<rect x="208" y="246" width="34.4" height="15" rx="4" fill="#94a3b8"/>
+<text x="249.4" y="257" font-size="12" fill="#475569">25.3</text>
+<rect x="208" y="265" width="89.2" height="15" rx="4" fill="#2563eb"/>
+<text x="304.2" y="276" font-size="12" font-weight="700" fill="#1d4ed8">65.6</text>
+<text x="560" y="296" font-size="11" fill="#0f766e" text-anchor="end">2.6×</text>
+<text x="58" y="314" font-size="13" font-weight="600" fill="#334155">3 users total</text>
+<rect x="208" y="304" width="93.2" height="15" rx="4" fill="#94a3b8"/>
+<text x="308.2" y="315" font-size="12" fill="#475569">68.5</text>
+<rect x="208" y="323" width="167.4" height="15" rx="4" fill="#2563eb"/>
+<text x="382.4" y="334" font-size="12" font-weight="700" fill="#1d4ed8">123.1</text>
+<text x="560" y="354" font-size="11" fill="#0f766e" text-anchor="end">1.8×</text>
+<text x="58" y="372" font-size="13" font-weight="600" fill="#334155">8 users total*</text>
+<rect x="208" y="362" width="167.1" height="15" rx="4" fill="#94a3b8"/>
+<text x="382.1" y="373" font-size="12" fill="#475569">122.9</text>
+<rect x="208" y="381" width="264.0" height="15" rx="4" fill="#2563eb"/>
+<text x="479.0" y="392" font-size="12" font-weight="700" fill="#1d4ed8">194.1</text>
+<text x="560" y="412" font-size="11" fill="#0f766e" text-anchor="end">1.6×</text>
+<rect x="608" y="112" width="548" height="322" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="630" y="144" font-size="17" font-weight="700" fill="#0f172a">Final recipe · concurrency scaling</text>
+<text x="630" y="165" font-size="12.5" fill="#64748b">MAX_SEQS=64; total tokens/s across simultaneous users</text>
+<line x1="650" y1="386.0" x2="1118" y2="386.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="390.0" font-size="10.5" fill="#64748b" text-anchor="end">0</text>
+<line x1="650" y1="346.6" x2="1118" y2="346.6" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="350.6" font-size="10.5" fill="#64748b" text-anchor="end">100</text>
+<line x1="650" y1="307.2" x2="1118" y2="307.2" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="311.2" font-size="10.5" fill="#64748b" text-anchor="end">200</text>
+<line x1="650" y1="267.7" x2="1118" y2="267.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="271.7" font-size="10.5" fill="#64748b" text-anchor="end">300</text>
+<line x1="650" y1="228.3" x2="1118" y2="228.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="232.3" font-size="10.5" fill="#64748b" text-anchor="end">400</text>
+<line x1="650" y1="188.9" x2="1118" y2="188.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="642" y="192.9" font-size="10.5" fill="#64748b" text-anchor="end">500</text>
+<rect x="672.0" y="337.5" width="34" height="48.5" rx="5" fill="#0ea5e9"/>
+<text x="689.0" y="329.5" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">123.1</text>
+<text x="689.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">3u</text>
+<rect x="750.0" y="309.5" width="34" height="76.5" rx="5" fill="#0ea5e9"/>
+<text x="767.0" y="301.5" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">194.1</text>
+<text x="767.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">8u</text>
+<rect x="828.0" y="283.5" width="34" height="102.5" rx="5" fill="#0ea5e9"/>
+<text x="845.0" y="275.5" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">260.1</text>
+<text x="845.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">16u</text>
+<rect x="906.0" y="242.9" width="34" height="143.1" rx="5" fill="#0ea5e9"/>
+<text x="923.0" y="234.9" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">363</text>
+<text x="923.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">32u</text>
+<rect x="984.0" y="216.4" width="34" height="169.6" rx="5" fill="#0ea5e9"/>
+<text x="1001.0" y="208.4" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">430.2</text>
+<text x="1001.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">48u</text>
+<rect x="1062.0" y="196.6" width="34" height="189.4" rx="5" fill="#2563eb"/>
+<text x="1079.0" y="188.6" font-size="12" font-weight="700" fill="#0c4a6e" text-anchor="middle">480.5</text>
+<text x="1079.0" y="408" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">64u</text>
+<text x="650" y="429" font-size="11" fill="#64748b">users</text>
+<rect x="44" y="456" width="272" height="108" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="60" y="483" font-size="12.5" font-weight="700" fill="#64748b">TTFT · short prompt</text>
+<text x="60" y="513" font-size="16.5" font-weight="700" fill="#0f172a">415–417 ms  →  305 ms</text>
+<text x="60" y="538" font-size="12" fill="#0f766e">−27% latency</text>
+<rect x="334" y="456" width="272" height="108" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="350" y="483" font-size="12.5" font-weight="700" fill="#64748b">Cold 32K prefill</text>
+<text x="350" y="513" font-size="16.5" font-weight="700" fill="#0f172a">~2.6–3.2k  →  3,676 tok/s</text>
+<text x="350" y="538" font-size="12" fill="#0f766e">32k needle: 3/3 recall</text>
+<rect x="624" y="456" width="272" height="108" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="640" y="483" font-size="12.5" font-weight="700" fill="#64748b">KV capacity</text>
+<text x="640" y="513" font-size="16.5" font-weight="700" fill="#0f172a">2.92M  →  3.47M tokens</text>
+<text x="640" y="538" font-size="12" fill="#0f766e">2.79×  →  3.31× 1M sessions</text>
+<rect x="914" y="456" width="272" height="108" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="930" y="483" font-size="12.5" font-weight="700" fill="#64748b">Quality gate</text>
+<text x="930" y="513" font-size="16.5" font-weight="700" fill="#0f172a">same precision · 0 errors</text>
+<text x="930" y="538" font-size="12" fill="#0f766e">math 18/253 = 7.1% · code/explain pass</text>
+<text x="48" y="602" font-size="11.5" fill="#475569">Stock baseline: vLLM fork + PR#7, Humming indexed experts, MTP3, max_num_seqs=8, BF16 KV. Final: Humming MXFP8 + NVFP4 GDN kernels, MTP2, max_num_seqs=64, P-core pinned, BF16 KV.</text>
+<text x="48" y="622" font-size="11.5" fill="#475569">Same model and 1M per-request context; the final recipe changes kernels/quantization and concurrency only. All runs: 0 errors. Stock was capped at 8 sequences; 16–64 users are tuned-only.</text>
+<text x="48" y="642" font-size="11" fill="#64748b">*Stock 8-user throughput measured 115–123 tok/s across runs; 122.9 plotted as representative. Final measured on live endpoint 2026-12-18.</text>
+</svg>

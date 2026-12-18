@@ -6,11 +6,20 @@ set -euo pipefail
 IMAGE="${IMAGE:-nemochonk-vllm:sm12x}"
 NAME="${NAME:-nemochonk-vllm}"
 PORT="${PORT:-8888}"
-MODEL_DIR="${MODEL_DIR:-/root/.cache/huggingface/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview/snapshots/9cd610c3f4de49ebdaed5ca745acee74757713d6}"
-HF_CACHE="${HF_CACHE:-/home/areesm/.cache/huggingface}"
-HUM_CACHE="${HUM_CACHE:-/home/areesm/.cache/humming}"
-FI_CACHE="${FI_CACHE:-/home/areesm/.cache/flashinfer}"
-TRITON_CACHE="${TRITON_CACHE:-/home/areesm/.triton}"
+HF_CACHE="${HF_CACHE:-$HOME/.cache/huggingface}"
+HUM_CACHE="${HUM_CACHE:-$HOME/.cache/humming}"
+FI_CACHE="${FI_CACHE:-$HOME/.cache/flashinfer}"
+TRITON_CACHE="${TRITON_CACHE:-$HOME/.triton}"
+MODEL_DIR="${MODEL_DIR:-}"
+if [[ -z "$MODEL_DIR" ]]; then
+  SNAPSHOTS="$HF_CACHE/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview/snapshots"
+  SNAP="$(find "$SNAPSHOTS" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$SNAP" ]]; then
+    MODEL_DIR="/root/.cache/huggingface/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview/snapshots/$(basename "$SNAP")"
+  else
+    MODEL_DIR="/root/.cache/huggingface/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview/snapshots/9cd610c3f4de49ebdaed5ca745acee74757713d6"
+  fi
+fi
 CONTEXT="${CONTEXT:-1048576}"
 CPUSET="${CPUSET:-}"
 MAX_SEQS="${MAX_SEQS:-8}"
@@ -26,7 +35,7 @@ HEAD_DTYPE="${HEAD_DTYPE:-}"
 LINEAR_BACKEND="${LINEAR_BACKEND:-}"
 LINEAR_BACKEND_PER_QUANT="${LINEAR_BACKEND_PER_QUANT:-}"
 KERNEL_CONFIG_JSON="${KERNEL_CONFIG_JSON:-}"
-LOG="${LOG:-/home/areesm/nemochonk-serve.log}"
+LOG="${LOG:-$HOME/nemochonk-serve.log}"
 SERVED_NAME="${SERVED_NAME:-NemoChonk-Nano-95B-A7B-Preview}"
 # Mistral's recommended sampling defaults (avoids endless generations on clients that omit them).
 GEN_CFG="${GEN_CFG:-}"

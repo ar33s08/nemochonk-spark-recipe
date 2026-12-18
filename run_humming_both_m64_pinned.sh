@@ -8,4 +8,4 @@ export KERNEL_CONFIG_JSON='{"linear_backend_per_quant":{"mxfp8":"humming","nvfp4
 export SPEC_TOKENS="2"
 export MAX_SEQS="64"
 export CPUSET="5-9,15-19"
-exec /home/areesm/nemochonk-spark/start.sh
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/start.sh"

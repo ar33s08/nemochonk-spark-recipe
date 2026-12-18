@@ -5,7 +5,7 @@ DGX Spark with 1M context, MTP speculative decoding, and online quantization tun
 
 ## Current best
 
-Runner: `run_humming_mxfp8.sh` (live 2026-12-18) — **Humming MXFP8 linear kernels, MXFP8 activations**
+Runner: `run_humming_mxfp8_nvfp4.sh` (live 2026-12-18) — **Humming MXFP8 + Humming NVFP4 GDN**
 
 | Stage | TTFT | Chat 1u | Code 1u | 3 users | 8 users |
 |---|---|---|---|---|---|
@@ -18,12 +18,13 @@ Runner: `run_humming_mxfp8.sh` (live 2026-12-18) — **Humming MXFP8 linear kern
 | +MXFP4 MoE activations | 318 ms | ~40.3 | ~48.0 | ~96 | ~174.5 |
 | +B12X MXFP8 + B12X GDN | 316 ms | 52.8 | 64.2 | 119.6 | 175.6 |
 | +B12X MXFP8 only | 309 ms | 54.3 | 62.5 | 122.8 | 191.1 |
-| **+Humming MXFP8 (live)** | **308 ms** | **56.7** | **66.1** | **124.8** | **188.7** |
+| +Humming MXFP8 | 308 ms | 56.7 | 66.1 | 124.8 | 188.7 |
+| **+Humming NVFP4 GDN (live)** | **308 ms** | **57.3** | **66.8** | **124.7** | **190.9** |
 
-`run_humming_mxfp8.sh` keeps the same quantization precision (NVFP4 GDN,
-int4 head, MXFP8 activations) and swaps the 88 checkpoint MXFP8 linears to
-`HummingMxfp8LinearKernel`; GDN stays on MarlinNvFp4, routed FP8 on Cutlass.
-32k needle prefill recovered to 3309 tok/s (ttft 7.5s).
+`run_humming_mxfp8_nvfp4.sh` keeps the same quantization precision (int4 head,
+MXFP8 activations) and uses Humming kernels for the 88 MXFP8 linears and the
+64 NVFP4 GDN projections; routed FP8 stays on Cutlass. 32k needle prefill
+3586 tok/s (ttft 7.0s).
 
 ## Best config (recipe)
 
@@ -32,7 +33,7 @@ int4 head, MXFP8 activations) and swaps the 88 checkpoint MXFP8 linears to
 - `--speculative-config '{"method":"mtp","num_speculative_tokens":2}'`
 - `--max-model-len 1048576 --max-num-seqs 8 --max-num-batched-tokens 32768 --gpu-memory-utilization 0.88`
 - `--hf-overrides '{"head_dtype":"bfloat16","text_config":{"head_dtype":"bfloat16"}}'`
-- `--kernel-config '{"linear_backend_per_quant":{"mxfp8":"humming"}}'` (Humming native MXFP8 kernel for the 88 MXFP8 linears; GDN stays Marlin, FP8 routed stays Cutlass).
+- `--kernel-config '{"linear_backend_per_quant":{"mxfp8":"humming","nvfp4_w4a16":"humming"}}'` (Humming native kernels for the 88 MXFP8 linears and 64 NVFP4 GDN projections; routed FP8 stays Cutlass).
 - `--quantization-config` targets:
   - 32 attention layers' `self_attn.{wqkv_gate,o_proj}` → `nvfp4_weight_only`
   - `mlp.routed_expert_{down,up}_proj` (28 + MTP) → `fp8_per_channel`

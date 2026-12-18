@@ -294,9 +294,26 @@
 - Also tested HummingLinearKernel for int4 head: chat 52.6/code 60.6/3u121.8/8u190.8
   — slower than Marlin head, reverted.
 
-## NEXT QUEUED — Humming NVFP4 W4A16 for GDN
-- Test `mxfp8=humming` + `nvfp4_w4a16=humming` (HummingNvFp4LinearKernel) vs Marlin
-  for the 64 GDN projections; then tune spec depth / maxseq / autotune.
+## RESULTS — Humming MXFP8 + Humming NVFP4 GDN (2026-12-18, live/best)
+- `run_humming_mxfp8_nvfp4.sh`: `linear_backend_per_quant={"mxfp8":"humming","nvfp4_w4a16":"humming"}`.
+  Logs: 88 HummingMxfp8LinearKernel + 64 HummingNvFp4LinearKernel + HummingIndexedExperts;
+  loading 56.38 GiB; KV 3,369,389 tokens (3.21x @1M).
+- Benchmarks:
+  - TTFT 308ms
+  - chat c1 median **57.3** tok/s mean 58.8
+  - code c1 median **66.8** tok/s mean 66.2
+  - distinct 3 users 121.9/129.3/123.0 (~124.7) tok/s
+  - distinct 8 users 188.3/193.5 (~190.9) tok/s
+  - needle 32k 3/3; **prefill 3586 tok/s, ttft 7.0s** (best prefill yet)
+  - 0 errors.
+- Quality 512: short_explain correct; merge_intervals correct; math exact 18/253 =
+  7.1%; needle_soft unchanged. Same quant precision as B12X MXFP8-only.
+- Both Humming kernels beat Marlin/B12X: single +1% vs Humming MXFP8-only,
+  prefill +8%, 8u +1%, 3u noise. New best overall.
+
+## NEXT QUEUED — spec depth 3 with Humming both
+- Test SPEC_TOKENS=3 (lossless) on top of current best; MTP pos2 acceptance was 15%
+  before but draft step is now cheaper with Humming kernels.
 
 ## Next tests
 - Weight-only FP8 head (`{"weight":"fp8_per_channel_static","activation":null}`) vs W8A8
